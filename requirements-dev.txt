@@ -3,7 +3,7 @@
 # CodeQL/Trivy/ZAP/gitleaks — окремі GitHub Actions / контейнери, у venv не потрібні.
 # pre-commit опційний: для локальних pre-commit хуків (gitleaks + Semgrep).
 -r requirements.txt
-bandit>=1.7.9
-pip-audit>=2.7.3
-semgrep>=1.60
+bandit>=1.9.4
+pip-audit>=2.10.1
+semgrep>=1.189.0
 pre-commit>=3.7
