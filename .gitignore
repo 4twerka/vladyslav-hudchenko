@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.local
+instance/
+*.sqlite3
+data/
+
+# Node / misc
+node_modules/
+
+# OS
+.DS_Store
+
+# Сирі звіти сканерів (можуть бути великими) — у git комітимо лише
+# підсумкові .md/.json у reports/. Повні SARIF/HTML лежать в артефактах CI.
+*.sarif
+report_html.html
+report_md.md
+reports/zap/
+reports/*.html
+codeql-results/
+coverage/

@@ -1,0 +1,9 @@
+# Dev / security-tooling залежності (не для production).
+# Використовуються локально (make scan) та в CI (SAST).
+# CodeQL/Trivy/ZAP/gitleaks — окремі GitHub Actions / контейнери, у venv не потрібні.
+# pre-commit опційний: для локальних pre-commit хуків (gitleaks + Semgrep).
+-r requirements.txt
+bandit>=1.7.9
+pip-audit>=2.7.3
+semgrep>=1.60
+pre-commit>=3.7

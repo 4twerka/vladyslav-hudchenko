@@ -1,0 +1,116 @@
+# Власна конфігурація Semgrep для навчального Flask-проєкту.
+# Базові правила під очевидні помилки безпеки (див. docs/sast-process.md).
+# Основний скан у CI: `semgrep scan --config .semgrep.yml --config auto`.
+rules:
+  - id: flask-sqli-stale-fstring
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL-запит зібрано f-string-ом (можлива SQL Injection, CWE-89).
+      Використовуйте параметризовані запити: cursor.execute("... WHERE x LIKE ?", (value,)).
+    metadata:
+      category: security
+      technology: [flask, sqlite]
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp: "A03:2021 - Injection"
+    pattern-either:
+      - pattern: $CUR.execute(f"...")
+      - pattern: $CUR.execute($SQL % $ARGS)
+      - pattern: $CUR.execute($SQL.format(...))
+      - pattern: $CUR.executescript(f"...")
+
+  - id: flask-reflected-xss-return-fstring
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Повертається f-string напряму в HTTP-відповідь. Якщо у рядок підставлено
+      неперевірений ввід користувача без екранування — це Reflected XSS (CWE-79).
+      Використовуйте render_template (автоекранування Jinja) або html.escape().
+    metadata:
+      category: security
+      technology: [flask]
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp: "A03:2021 - Injection"
+    pattern: return f"..."
+
+  - id: flask-plaintext-password-compare
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Порівняння пароля у відкритому вигляді. Паролі мають зберігатися
+      тільки як стійкі хеші (werkzeug.security.generate_password_hash /
+      check_password_hash, bcrypt, argon2) — див. вимогу STOR-1.
+    metadata:
+      category: security
+      technology: [flask]
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+    pattern-either:
+      - pattern: $ROW["password"] == $VAR
+      - pattern: $VAR == $ROW["password"]
+      - pattern: $ROW['password'] == $VAR
+      - pattern: $VAR == $ROW['password']
+
+  - id: flask-secret-with-hardcoded-fallback
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Секрет читається з оточення з захардкоденим fallback-значенням.
+      Якщо змінна не задана — застосунок мовчки працює зі слабким відомим
+      секретом (CWE-798). Падайте fail-fast або вимагайте секрет.
+    metadata:
+      category: security
+      technology: [flask]
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+    patterns:
+      - pattern-either:
+          - pattern: os.environ.get($KEY, $DEFAULT)
+          - pattern: os.getenv($KEY, $DEFAULT)
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: "(SECRET|PASSWORD|TOKEN|API_KEY|PRIVATE)"
+
+  - id: flask-hardcoded-secret-key-literal
+    languages: [python]
+    severity: ERROR
+    message: >-
+      app.secret_key присвоєно рядковий літерал. Секрет має надходити
+      з оточення/менеджера секретів і бути випадковим (≥32 байти, CWE-798/338).
+    metadata:
+      category: security
+      technology: [flask]
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A02:2021 - Cryptographic Failures"
+    pattern: $APP.secret_key = "..."
+
+  - id: flask-debug-mode-enabled
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Увімкнено Flask debug-режим (debug=True): інтерактивний відлагоджувач
+      дозволяє виконання коду при відомому PIN, а сторінки помилок розкривають
+      деталі оточення (CWE-489). Увімкнення — тільки локально.
+    metadata:
+      category: security
+      technology: [flask]
+      cwe: "CWE-489: Active Debug Code"
+      owasp: "A05:2021 - Security Misconfiguration"
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: $APP.config["DEBUG"] = True
+      - pattern: $APP.config['DEBUG'] = True
+
+  - id: flask-sql-disclosed-to-template
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Сирий SQL передається у шаблон і показується користувачу
+      (Information Disclosure, CWE-201): це підказує атакуючому структуру БД.
+      Не віддавайте службові дані (SQL, traceback) у відповідь.
+    metadata:
+      category: security
+      technology: [flask]
+      cwe: "CWE-201: Insertion of Sensitive Information Into Sent Data"
+      owasp: "A05:2021 - Security Misconfiguration"
+    pattern: render_template(..., sql=$SQL, ...)

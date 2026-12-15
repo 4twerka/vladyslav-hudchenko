@@ -1,0 +1,107 @@
+name: SAST
+
+# Статичний аналіз безпеки на кожен push і Pull Request.
+# Семантика: знахідки рівня ERROR -> job падає (червоний хрест) і блокуює merge.
+# Деталі тріажу — docs/sast-process.md.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write   # потрібно для завантаження SARIF у Code Scanning
+
+jobs:
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Встановити Semgrep
+        run: pipx install semgrep
+
+      # 1) Власні правила проєкту (.semgrep.yml) — швидко і детерміновано.
+      - name: Semgrep (власні правила)
+        run: semgrep scan --config .semgrep.yml --sarif --output semgrep-local.sarif || true
+
+      # 2) Стандартний набір OWASP Top 10 + p/python — ширше покриття.
+      - name: Semgrep (config auto)
+        run: semgrep scan --config auto --sarif --output semgrep.sarif --error
+        # --error: вихід≠0 при знахідках ERROR, job чесно червоніє.
+
+      - name: Завантажити SARIF у Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+
+      - name: Артефакти Semgrep
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-reports
+          path: |
+            semgrep.sarif
+            semgrep-local.sarif
+          if-no-files-found: warn
+
+  bandit:
+    name: Bandit (SAST Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Встановити Bandit
+        run: pip install "bandit>=1.7.9"
+
+      # bandit.yaml читається автоматично; -ll лишає MEDIUM+ (шум LOW відсікається).
+      - name: Bandit scan
+        run: bandit -r src -ll -f sarif -o bandit.sarif
+
+      - name: Завантажити SARIF у Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: bandit.sarif
+
+      - name: Артефакти Bandit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-reports
+          path: bandit.sarif
+          if-no-files-found: warn
+
+  pip-audit:
+    name: pip-audit (SCA залежностей)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Встановити pip-audit
+        run: pip install "pip-audit>=2.7.3"
+
+      - name: pip-audit (runtime-залежності)
+        run: pip-audit -r requirements.txt -f sarif -o pip-audit.sarif
+
+      - name: Завантажити SARIF у Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: pip-audit.sarif
+
+      - name: Артефакти pip-audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pip-audit-reports
+          path: pip-audit.sarif
+          if-no-files-found: warn

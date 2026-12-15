@@ -1,0 +1,12 @@
+# Конфігурація Bandit (SAST для Python).
+# Навмисно не вимикаємо жодних перевірок (skips порожній):
+# навчальний код має навмисні вразливості, які сканер повинен бачити.
+#
+# Ключові plugins, що спрацюють на цьому проєкті:
+#   B608  possible SQL injection vector     -> src/app.py (/search)
+#   B106  hardcoded_password_funcarg        -> хеші/ключі літералами
+#   B107  hardcoded_password_default        -> os.environ.get(..., "hardcoded-...")
+#   B104  hardcoded_bind_all_interfaces     -> host="0.0.0.0" (очікувано для демо)
+#   B201  flask_debug_true                  -> debug=True у app.run(...)
+#   B105  hardcoded_password_string         -> слабкі паролі в seed-даних src/db.py
+skips: []

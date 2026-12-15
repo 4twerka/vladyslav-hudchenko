@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      # Секрет НЕ хардкодиться у compose-файлі: значення береться зі змінної
+      # оточення хоста або з .env (див. .env.example). Без нього compose впаде.
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY in .env or environment (see .env.example)}
+      - DB_PATH=/data/demo.sqlite3
+    volumes:
+      - ./data:/data
+    command: /bin/sh -c "python src/db.py && flask run --host=0.0.0.0 --port=5000"
+
+  # DAST: OWASP ZAP baseline проти сервісу app.
+  # Запуск: docker compose --profile dast up zap   (звіт -> ./reports/zap/)
+  zap:
+    image: owasp/zap2docker-stable
+    profiles: ["dast"]
+    depends_on: [app]
+    volumes:
+      - ./reports/zap:/zap/wrk
+    command: zap-baseline.py -t http://app:5000 -r zap.html -x zap.xml -J zap.json -m 3
