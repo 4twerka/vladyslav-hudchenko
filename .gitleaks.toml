@@ -1,0 +1,30 @@
+# gitleaks: пошук секретів в історії комітів і робочому дереві.
+# Базові правила беруться з дефолтного набору gitleaks; тут — лише allowlist
+# свідомих демо-значень навчального стенду. Будь-який новий секрет має валити CI.
+# Перед додаванням allowlist-запису: обґрунтування + ревью Security Champion
+# (правило — docs/sast-process.md розд. 3; сегрегація — docs/audit-report.md розд. 4).
+
+title = "SDLC Security Demo — gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Навмисні демо-значення стенду (не production-секрети)"
+
+# Файли, де демо-значення свідомо лишаються: приклад оточення, конфіги сканерів.
+paths = [
+    '''\.env\.example$''',
+]
+
+regexes = [
+    # Fallback SECRET_KEY у src/app.py (Semgrep ловить окремо як R6).
+    '''hardcoded-dev-secret''',
+    # Тестовий секрет DAST-прогону у .github/workflows/dast.yml (ефемерний, лише CI).
+    '''ci-dast-ephemeral-secret-do-not-reuse''',
+    # Seed-користувачі демо-БД у src/db.py (R3 тріажиться Semgrep, не gitleaks).
+    '''alice123''',
+    '''bob12345''',
+    # Плейсхолдер із .env.example.
+    '''replace-with-generated-secret''',
+]

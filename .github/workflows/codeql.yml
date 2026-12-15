@@ -1,0 +1,68 @@
+name: CodeQL
+
+# Додатковий SAST рушій (GitHub CodeQL) на додачу до Semgrep/Bandit.
+# Роль у конвеєрі: глибокий taint-аналіз Python (source -> sink крізь функції),
+# результати — у Security -> Code scanning. Тріаж — docs/sast-process.md.
+# Навмисно вразливий стенд має давати знахідки (SQLi в /search, XSS в /echo):
+# червоний статус тут чесний сигнал, а не поломка, доки R1/R2 відкриті.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Щопонеділка о 05:00 UTC — повний скан без участі розробника.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  packages: read
+  actions: read
+  # id-token потрібен лише для приватних репозиторіїв із розширеним логуванням;
+  # для звичайного публічного скану не вимагається.
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: CodeQL (python)
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # security-extended: стандартні security-запити + додаткові (CWE-89/79 тощо).
+          queries: security-extended
+          # Для Python autobuild достатній (окремої збірки не треба).
+          build-mode: autobuild
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+          output: codeql-results
+
+      - name: Маскувати відсутність знахідок не треба — SARIF уже в Code Scanning
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-reports
+          path: codeql-results
+          if-no-files-found: warn

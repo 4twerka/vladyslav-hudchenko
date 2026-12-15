@@ -1,0 +1,99 @@
+name: Trivy (container + fs scan)
+
+# Сканування образу та репозиторію Trivy (додаток до pip-audit):
+# - fs: залежності (requirements), Dockerfile, секрети/місконфіг у репозиторії;
+# - image: зібраний Docker-образ (базовий python:3.11-slim + пакети).
+# Гейт: CRITICAL/HIGH у образі валять job (exit-code 1). Тріаж — R4, docs/sast-process.md розд. 2.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - 'requirements.txt'
+      - 'src/**'
+      - '.github/workflows/trivy.yml'
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - 'requirements.txt'
+      - 'src/**'
+      - '.github/workflows/trivy.yml'
+  schedule:
+    # Щовівторка о 06:00 UTC — нові CVE у базовому образі без змін коду.
+    - cron: '0 6 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: trivy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fs-scan:
+    name: Trivy fs (репо)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trivy — скан файлової системи (SARIF у Code Scanning)
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-fs.sarif
+          severity: HIGH,CRITICAL
+          # fs-скан сам по собі гейтиться на кроці image; тут фіксуємо знахідки.
+          exit-code: '0'
+          ignore-unfixed: true
+
+      - name: Завантажити SARIF у Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+
+      - name: Артефакти Trivy (fs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-reports-fs
+          path: trivy-fs.sarif
+          if-no-files-found: warn
+
+  image-scan:
+    name: Trivy image (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Зібрати образ
+        run: docker build -t sdlc-security-demo:ci .
+
+      - name: "Trivy — скан образу (гейт: HIGH/CRITICAL -> fail)"
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: sdlc-security-demo:ci
+          format: sarif
+          output: trivy-image.sarif
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+
+      - name: Завантажити SARIF у Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-image.sarif
+
+      - name: Артефакти Trivy (image)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-reports-image
+          path: trivy-image.sarif
+          if-no-files-found: warn

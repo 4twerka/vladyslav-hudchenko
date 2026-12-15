@@ -1,0 +1,30 @@
+# Локальні гейти перед комітом (ті самі інструменти, що в CI).
+# Увімкнення: pip install pre-commit && pre-commit install
+# Пропуск свідомої стендової знахідки локально: Semgrep/Bandit тут informational —
+# блокуючий гейт живе в CI (.github/workflows/sast.yml); pre-commit лише прискорює фідбек.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+        # Allowlist демо-значень — .gitleaks.toml у корені.
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+
+  - repo: local
+    hooks:
+      # Локальний Semgrep тими самими правилами, що в CI (.semgrep.yml).
+      # always_run: скануємо весь src/, а не лише змінені файли pre-commit.
+      - id: semgrep-local-rules
+        name: Semgrep (local rules)
+        entry: semgrep scan --config .semgrep.yml src
+        language: system
+        pass_filenames: false
+        always_run: true

@@ -1,0 +1,39 @@
+# Автоматичні PR на оновлення залежностей (pip + GitHub Actions).
+# Розділяє: security-update PR (мітка security, поза розкладом) — пріоритет;
+# планові апдейти — раз на тиждень. Тріаж апдейту = повторний SAST/DAST прогін.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "security"
+    commit-message:
+      prefix: "chore(deps)"
+    # Не чіпаємо dev-інструменти сканування окремими PR-гранулами — оновлюємо групою.
+    groups:
+      dev-tooling:
+        patterns:
+          - "semgrep"
+          - "bandit"
+          - "pip-audit"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 2
+    labels:
+      - "dependencies"
+      - "security"
+    commit-message:
+      prefix: "ci(deps)"
