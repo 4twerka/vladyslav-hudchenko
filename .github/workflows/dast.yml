@@ -49,13 +49,13 @@ jobs:
           curl -fsS http://127.0.0.1:5000/ >/dev/null || { cat flask.log; exit 1; }
 
       - name: ZAP baseline scan
-        uses: zaproxy/action-baseline@v0.13.0
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           target: 'http://127.0.0.1:5000'
-          format: 'html'
           # -a: ajax-сканер; -m 3: максимум 3 хвилини на активні правила
           cmd_options: '-a -m 3'
           fail_action: false   # звіт формуємо в будь-якому разі; гейтинг — окремий крок нижче
+          allow_issue_writing: false   # Issues заводимо вручну за тріажем (docs/dast-process.md)
 
       - name: Артефакти ZAP (HTML + MD + JSON)
         if: always()

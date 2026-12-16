@@ -33,7 +33,7 @@ jobs:
 
       - name: Завантажити SARIF у Code Scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: semgrep.sarif
 
@@ -56,8 +56,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Встановити Bandit
-        run: pip install "bandit>=1.7.9"
+      - name: Встановити Bandit + SARIF-форматер
+        run: pip install "bandit>=1.7.9" bandit-sarif-formatter
 
       # bandit.yaml читається автоматично; -ll лишає MEDIUM+ (шум LOW відсікається).
       - name: Bandit scan
@@ -65,7 +65,7 @@ jobs:
 
       - name: Завантажити SARIF у Code Scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: bandit.sarif
 
@@ -89,12 +89,18 @@ jobs:
       - name: Встановити pip-audit
         run: pip install "pip-audit>=2.7.3"
 
+      # pip-audit не має вбудованого SARIF-формату: JSON конвертуємо скриптом.
+      # Код виходу pip-audit (1 = знайдені CVE) зберігаємо й повертаємо наприкінці.
       - name: pip-audit (runtime-залежності)
-        run: pip-audit -r requirements.txt -f sarif -o pip-audit.sarif
+        run: |
+          rc=0
+          pip-audit -r requirements.txt -f json -o pip-audit.json || rc=$?
+          python scripts/pip_audit_to_sarif.py pip-audit.json pip-audit.sarif
+          exit $rc
 
       - name: Завантажити SARIF у Code Scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: pip-audit.sarif
 
@@ -103,5 +109,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pip-audit-reports
-          path: pip-audit.sarif
+          path: |
+            pip-audit.sarif
+            pip-audit.json
           if-no-files-found: warn
