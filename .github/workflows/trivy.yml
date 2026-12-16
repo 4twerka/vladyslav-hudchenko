@@ -59,7 +59,7 @@ jobs:
 
       - name: Артефакти Trivy (fs)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: trivy-reports-fs
           path: trivy-fs.sarif
@@ -92,7 +92,7 @@ jobs:
 
       - name: Артефакти Trivy (image)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: trivy-reports-image
           path: trivy-image.sarif
