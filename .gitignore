@@ -24,3 +24,6 @@ reports/zap/
 reports/*.html
 codeql-results/
 coverage/
+
+# Завантажені артефакти CI (локальні докази для звіту)
+reports/ci/
