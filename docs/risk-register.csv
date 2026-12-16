@@ -1,4 +1,4 @@
-Risk ID,ID вимог,Threat,Component,Likelihood,Impact,Severity (ритиі),Owner,Status,Detection (SAST/DAST),Mitigation,Notes
+Risk ID,ID вимог,Threat,Component,Likelihood,Impact,Severity (критичність),Owner,Status,Detection (SAST/DAST),Mitigation,Notes
 R1,SEC-FR-04,SQL Injection (CWE-89 / OWASP A03),src/app.py /search,High,High,Critical,Security Champion,Open,"Semgrep flask-sqli-stale-fstring; Bandit B608; ZAP SQLi active scan","Параметризовані запити (? плейсхолдери); заборонені f-string у execute()",Навмисна вразливість
 R2,SEC-FR-05,Reflected XSS (CWE-79 / OWASP A03),src/app.py /echo,High,Medium,High,Security Champion,Open,"Semgrep flask-reflected-xss-return-fstring; ZAP XSS passive+active","render_template з автоекрануванням або html.escape; CSP-заголовок",Навмисна вразливість
 R3,SEC-FR-02/03,Слабка автентифікація: plaintext-паролі + немає rate limiting (OWASP A07),src/app.py /login + src/db.py,High,High,Critical,Owner,Open,"Semgrep flask-plaintext-password-compare; ручний пентест-чекліст; аналіз логів","generate_password_hash/check_password_hash (PBKDF2); lockout після 5 спроб; rate limiting",Навмисна вразливість
