@@ -7,7 +7,7 @@
 
 ## Модель розробки
 
-**DevSecOps** — безпека вбудована в кожну фазу: вимоги (`docs/requirements-security.md`), загрози (`docs/threat-model.md`, STRIDE + 5 сценаріїв атак, реєстр ризиків `docs/risk-register.csv`), CI-гейти SAST/DAST, тріаж у GitHub Issues, підсумковий аудит (`docs/audit-report.md`) із сегрегацією ролей.
+**DevSecOps** — безпека вбудована в кожну фазу: вимоги (`docs/word/requirements-security.docx`), загрози (`docs/word/threat-model.docx`, STRIDE + 5 сценаріїв атак, реєстр ризиків `docs/risk-register.csv`), CI-гейти SAST/DAST, тріаж у GitHub Issues, підсумковий аудит (`docs/word/audit-report.docx`) із сегрегацією ролей.
 
 ## Структура репозиторію
 
@@ -15,12 +15,15 @@
 src/                          Flask-застосунок (навмисно вразливий стенд)
   app.py  db.py  templates/
 docs/
-  requirements-security.md    Вимоги безпеки (функц./нефункц., SEC-FR/NFR) — фаза аналізу
-  threat-model.md             STRIDE, сценарії атак A1–A5, виявлення, SAST/DAST
   risk-register.csv           Реєстр ризиків R1–R7 (ймовірність/вплив/пріоритет/власник)
-  sast-process.md             SAST: правила, тріаж, задачі, SLA за критичністю
-  dast-process.md             DAST: ZAP baseline, звіт за критичністю, тріаж
-  audit-report.md             Підсумковий аудит, ролі (сегрегація), рекомендації
+  word/
+    result-report.docx        Зведений звіт (титульна сторінка + розділи 1–6)
+    requirements-security.docx  Вимоги безпеки (функц./нефункц., SEC-FR/NFR) — фаза аналізу
+    threat-model.docx         STRIDE, сценарії атак A1–A5, виявлення, SAST/DAST
+    sast-process.docx         SAST: правила, тріаж, задачі, SLA за критичністю
+    dast-process.docx         DAST: ZAP baseline, звіт за критичністю, тріаж
+    audit-report.docx         Підсумковий аудит, ролі (сегрегація), рекомендації
+    risk-register.docx        Реєстр ризиків R1–R7 у форматі Word
 .github/workflows/
   sast.yml                    Semgrep + Bandit + pip-audit (SARIF -> Code Scanning)
   dast.yml                    OWASP ZAP baseline -> artifact zap-reports

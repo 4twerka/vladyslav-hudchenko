@@ -2,7 +2,7 @@ name: SAST
 
 # Статичний аналіз безпеки на кожен push і Pull Request.
 # Семантика: знахідки рівня ERROR -> job падає (червоний хрест) і блокуює merge.
-# Деталі тріажу — docs/sast-process.md.
+# Деталі тріажу — docs/word/sast-process.docx.
 
 on:
   push:

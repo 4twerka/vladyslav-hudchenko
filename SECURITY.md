@@ -15,5 +15,5 @@
 
 ## Process
 
-Звіти й тріаж: `docs/sast-process.md` (SAST) та `docs/dast-process.md` (DAST). SLA: Critical 7 днів, High 14 днів.
-Після виправлення вразливість публічно описують у `docs/audit-report.md`.
+Звіти й тріаж: `docs/word/sast-process.docx` (SAST) та `docs/word/dast-process.docx` (DAST). SLA: Critical 7 днів, High 14 днів.
+Після виправлення вразливість публічно описують у `docs/word/audit-report.docx`.

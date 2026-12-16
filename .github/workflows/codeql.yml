@@ -2,7 +2,7 @@ name: CodeQL
 
 # Додатковий SAST рушій (GitHub CodeQL) на додачу до Semgrep/Bandit.
 # Роль у конвеєрі: глибокий taint-аналіз Python (source -> sink крізь функції),
-# результати — у Security -> Code scanning. Тріаж — docs/sast-process.md.
+# результати — у Security -> Code scanning. Тріаж — docs/word/sast-process.docx.
 # Навмисно вразливий стенд має давати знахідки (SQLi в /search, XSS в /echo):
 # червоний статус тут чесний сигнал, а не поломка, доки R1/R2 відкриті.
 

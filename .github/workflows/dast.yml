@@ -55,7 +55,7 @@ jobs:
           # -a: ajax-сканер; -m 3: максимум 3 хвилини на активні правила
           cmd_options: '-a -m 3'
           fail_action: false   # звіт формуємо в будь-якому разі; гейтинг — окремий крок нижче
-          allow_issue_writing: false   # Issues заводимо вручну за тріажем (docs/dast-process.md)
+          allow_issue_writing: false   # Issues заводимо вручну за тріажем (docs/word/dast-process.docx)
 
       - name: Артефакти ZAP (HTML + MD + JSON)
         if: always()

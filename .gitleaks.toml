@@ -2,7 +2,7 @@
 # Базові правила беруться з дефолтного набору gitleaks; тут — лише allowlist
 # свідомих демо-значень навчального стенду. Будь-який новий секрет має валити CI.
 # Перед додаванням allowlist-запису: обґрунтування + ревью Security Champion
-# (правило — docs/sast-process.md розд. 3; сегрегація — docs/audit-report.md розд. 4).
+# (правило — docs/word/sast-process.docx розд. 3; сегрегація — docs/word/audit-report.docx розд. 4).
 
 title = "SDLC Security Demo — gitleaks config"
 

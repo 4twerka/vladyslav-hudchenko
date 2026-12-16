@@ -3,7 +3,7 @@ name: Trivy (container + fs scan)
 # Сканування образу та репозиторію Trivy (додаток до pip-audit):
 # - fs: залежності (requirements), Dockerfile, секрети/місконфіг у репозиторії;
 # - image: зібраний Docker-образ (базовий python:3.11-slim + пакети).
-# Гейт: CRITICAL/HIGH у образі валять job (exit-code 1). Тріаж — R4, docs/sast-process.md розд. 2.
+# Гейт: CRITICAL/HIGH у образі валять job (exit-code 1). Тріаж — R4, docs/word/sast-process.docx розд. 2.
 
 on:
   push:

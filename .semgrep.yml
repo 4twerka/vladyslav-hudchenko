@@ -1,5 +1,5 @@
 # Власна конфігурація Semgrep для навчального Flask-проєкту.
-# Базові правила під очевидні помилки безпеки (див. docs/sast-process.md).
+# Базові правила під очевидні помилки безпеки (див. docs/word/sast-process.docx).
 # Основний скан у CI: `semgrep scan --config .semgrep.yml --config auto`.
 rules:
   - id: flask-sqli-stale-fstring
