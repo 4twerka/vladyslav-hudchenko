@@ -6,4 +6,4 @@
 bandit>=1.7.9
 pip-audit>=2.7.3
 semgrep>=1.60
-pre-commit>=3.7
+pre-commit>=4.7.0
